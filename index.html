@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DeepTalk Couples – By Tomy</title>
+  <style>
+    :root{
+      --bg:#0f1220; --card:#161a2b; --muted:#8aa0ff; --text:#e8ecff; --sub:#aeb7e6; --accent:#7cf5b4; --danger:#ff6b6b; --shadow: 0 10px 30px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial, "Apple Color Emoji","Segoe UI Emoji";color:var(--text);background: radial-gradient(1000px 700px at 10% -10%, #1b2242, transparent), radial-gradient(800px 500px at 110% 20%, #1b2242, transparent), var(--bg)}
+    .wrap{max-width:1000px;margin:24px auto;padding:16px}
+    header{display:flex;gap:16px;align-items:center;justify-content:space-between;margin-bottom:16px}
+    .title{font-size:clamp(20px,4vw,32px);font-weight:800;letter-spacing:.2px}
+    .subtitle{color:var(--sub);font-size:13px}
+    .panel{display:grid;grid-template-columns:1fr;gap:12px}
+    @media (min-width:900px){.panel{grid-template-columns: 320px 1fr}}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.08); border-radius:18px; padding:16px; box-shadow: var(--shadow); backdrop-filter: blur(6px)}
+    .stack{display:flex; gap:12px; flex-wrap:wrap}
+    .btn{appearance:none;border:0; padding:10px 14px;border-radius:12px; background:#202747;color:#e8ecff; cursor:pointer; font-weight:700; transition:.18s transform,.18s background}
+    .btn:hover{transform: translateY(-1px)}
+    .btn:active{transform: translateY(0)}
+    .btn.primary{background:linear-gradient(90deg,#5e7cff,#7a9cff)}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,.14)}
+    .btn.success{background:linear-gradient(90deg,#43e6a2,#7cf5b4)}
+    .btn.danger{background:linear-gradient(90deg,#ff7b7b,#ff5c8a)}
+    select, input[type="number"], input[type="range"], .input{width:100%;padding:10px 12px;border-radius:12px;background:#1b2040;color:var(--text);border:1px solid rgba(255,255,255,.12)}
+    label{font-size:12px;color:var(--sub);display:block;margin-bottom:6px}
+
+    .bigcard{min-height:260px;display:flex;flex-direction:column;justify-content:space-between}
+    .badge{display:inline-flex;align-items:center;gap:8px;font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.14);color:var(--muted);background:rgba(122,156,255,.08)}
+    .question{font-size:clamp(18px,3vw,26px);line-height:1.3;margin:8px 0 12px}
+    .muted{color:var(--sub);font-size:12px}
+
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    @media (max-width:540px){.grid{grid-template-columns:1fr}}
+
+    .tokens{display:flex; align-items:center; gap:10px}
+    .tokens .t{display:flex;align-items:center;gap:6px;background:#1b2040;border:1px solid rgba(255,255,255,.12);padding:8px 10px;border-radius:12px}
+    .heart{filter: drop-shadow(0 2px 8px rgba(255, 107, 107, .45))}
+
+    .history{max-height:220px;overflow:auto;border-radius:12px;background:#11142a;border:1px solid rgba(255,255,255,.08)}
+    .history ul{list-style:none;margin:0;padding:8px}
+    .history li{padding:10px 12px;border-radius:10px;margin:6px 4px;background:rgba(255,255,255,.04)}
+    .history .cat{font-size:11px;color:var(--muted)}
+
+    .footer{display:flex;justify-content:space-between;align-items:center;gap:10px}
+
+    .progress{height:8px;background:#1b2040;border-radius:999px;overflow:hidden;border:1px solid rgba(255,255,255,.1)}
+    .progress > div{height:100%;background:linear-gradient(90deg,#7a9cff,#7cf5b4)}
+
+    .pill{padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:#1b2040;font-size:12px}
+    .kbd{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; font-size:11px; background:#0e1126;border:1px solid rgba(255,255,255,.12); padding:2px 6px; border-radius:6px}
+  </style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f1220">
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="title">DeepTalk Couples</div>
+        <div class="subtitle">60 kartu berbasis pendekatan psikologi — dari hangat → koneksi → intim → aksi</div>
+      </div>
+      <div class="stack">
+        <button class="btn ghost" id="btnPrint" title="Cetak/Save PDF">🖨️ Cetak</button>
+        <button class="btn ghost" id="btnExport" title="Ekspor sesi JSON">⬇️ Ekspor</button>
+        <button class="btn ghost" id="btnReset" title="Reset sesi">♻️ Reset</button>
+      </div>
+    </header>
+
+    <section class="panel">
+      <!-- Controls -->
+      <div class="card">
+        <div class="stack" style="justify-content:space-between;align-items:center;margin-bottom:6px">
+          <span class="badge">⚙️ Pengaturan</span>
+          <span class="pill"><span id="remain">60</span> kartu tersisa</span>
+        </div>
+        <div class="grid">
+          <div>
+            <label for="category">Kategori</label>
+            <select id="category">
+              <option value="ALL">Semua</option>
+              <option value="Warm Up">Warm Up</option>
+              <option value="Connection">Connection</option>
+              <option value="Intimacy">Intimacy</option>
+              <option value="Action">Action</option>
+            </select>
+          </div>
+          <div>
+            <label for="order">Mode</label>
+            <select id="order">
+              <option value="random">Acak</option>
+              <option value="progressive">Progresif (1→60)</option>
+            </select>
+          </div>
+          <div>
+            <label for="timerSec">Timer (detik)</label>
+            <input type="number" id="timerSec" min="10" max="300" step="5" value="60" />
+          </div>
+          <div>
+            <label>&nbsp;</label>
+            <div class="stack">
+              <button class="btn" id="btnStart">Mulai / Ambil Kartu</button>
+              <button class="btn primary" id="btnNext" disabled>➡️ Kartu Berikutnya</button>
+            </div>
+          </div>
+        </div>
+        <div class="stack" style="margin-top:12px;align-items:center;justify-content:space-between">
+          <div class="tokens">
+            <span class="badge">❤️ Token</span>
+            <div class="t">A: <strong id="tokA">0</strong> <button class="btn ghost" id="incA">＋</button> <button class="btn ghost" id="decA">－</button></div>
+            <div class="t">B: <strong id="tokB">0</strong> <button class="btn ghost" id="incB">＋</button> <button class="btn ghost" id="decB">－</button></div>
+          </div>
+          <div class="stack" style="align-items:center">
+            <span class="badge">⏱️ Timer</span>
+            <span class="title" style="font-size:22px" id="timer">00:00</span>
+            <button class="btn success" id="btnTimer">Start</button>
+            <button class="btn danger" id="btnTimerReset">Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Big Card -->
+      <div class="card bigcard">
+        <div>
+          <span class="badge" id="badge">Kategori</span>
+          <div class="question" id="question">Tekan <span class="kbd">Mulai / Ambil Kartu</span> untuk memulai.</div>
+        </div>
+        <div class="footer">
+          <div class="muted">Tips: dengarkan aktif, validasi perasaan (<span class="kbd">\o/</span>), dan jaga rasa aman psikologis.</div>
+          <div style="min-width:160px">
+            <div class="progress"><div id="progress" style="width:0%"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" style="margin-top:12px">
+      <div class="card">
+        <div class="stack" style="justify-content:space-between;align-items:center;margin-bottom:6px">
+          <span class="badge">🗂️ Riwayat Kartu</span>
+          <div class="stack">
+            <button class="btn ghost" id="btnUndo">↩️ Kembalikan</button>
+            <button class="btn ghost" id="btnClearHistory">🧹 Bersihkan</button>
+          </div>
+        </div>
+        <div class="history" id="history"><ul id="histList"></ul></div>
+      </div>
+      <div class="card">
+        <div class="stack" style="justify-content:space-between;align-items:center;margin-bottom:6px">
+          <span class="badge">📄 Mode Cetak</span>
+          <span class="muted">Cetak seluruh 60 kartu untuk board game versi fisik.</span>
+        </div>
+        <div id="printDeck" class="grid"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+  // ===== Deck Data (60 cards) =====
+  const DECK = [
+    // Warm Up (1–15)
+    {id:1, cat:'Warm Up', text:'Hal kecil apa yang kamu syukuri hari ini?'},
+    {id:2, cat:'Warm Up', text:'Sebutkan satu hal yang bikin kamu tersenyum minggu ini.'},
+    {id:3, cat:'Warm Up', text:'Kalau kita punya “lagu tema pasangan”, menurutmu lagu apa?'},
+    {id:4, cat:'Warm Up', text:'Apa momen paling lucu yang pernah kita alami bareng?'},
+    {id:5, cat:'Warm Up', text:'Kalau aku jadi karakter film, aku cocok jadi siapa?'},
+    {id:6, cat:'Warm Up', text:'Apa kebiasaan kecilku yang diam-diam kamu suka?'},
+    {id:7, cat:'Warm Up', text:'Ceritakan mimpi lucu/unik yang pernah kamu alami.'},
+    {id:8, cat:'Warm Up', text:'Kalau kita punya usaha bareng, menurutmu cocok usaha apa?'},
+    {id:9, cat:'Warm Up', text:'Apa makanan yang selalu bikin kamu bahagia?'},
+    {id:10, cat:'Warm Up', text:'Siapa orang yang banyak menginspirasimu akhir-akhir ini?'},
+    {id:11, cat:'Warm Up', text:'Apa aktivitas santai favoritmu bareng aku?'},
+    {id:12, cat:'Warm Up', text:'Kalau kita dapat libur seminggu full, kamu ingin ngapain?'},
+    {id:13, cat:'Warm Up', text:'Warna apa yang paling menggambarkan mood-mu sekarang?'},
+    {id:14, cat:'Warm Up', text:'Apa kebiasaan kecilku yang bikin kamu ngakak?'},
+    {id:15, cat:'Warm Up', text:'Kalau kita hewan, menurutmu pasangan hewan apa yang cocok?'},
+    // Connection (16–30)
+    {id:16, cat:'Connection', text:'Kapan terakhir kali kamu merasa benar-benar dicintai olehku?'},
+    {id:17, cat:'Connection', text:'Hal apa yang bikin kamu merasa dekat denganku?'},
+    {id:18, cat:'Connection', text:'Gaya kasih sayang seperti apa yang paling kena buatmu (sentuhan, kata-kata, bantuan, hadiah, waktu)?'},
+    {id:19, cat:'Connection', text:'Apa hal sederhana yang bisa kulakukan untuk bikin harimu lebih baik?'},
+    {id:20, cat:'Connection', text:'Ceritakan satu kenangan indah kita yang paling kamu hargai.'},
+    {id:21, cat:'Connection', text:'Saat kita berbeda pendapat, apa yang paling kamu butuhkan dariku?'},
+    {id:22, cat:'Connection', text:'Apa bahasa cinta yang ingin lebih sering kamu terima?'},
+    {id:23, cat:'Connection', text:'Hal apa yang kamu harap bisa kita lakukan lebih rutin?'},
+    {id:24, cat:'Connection', text:'Kapan kamu merasa paling aman denganku?'},
+    {id:25, cat:'Connection', text:'Hal apa yang ingin kamu rayakan bersama aku (meski kecil)?'},
+    {id:26, cat:'Connection', text:'Apa kebiasaan baikku yang menurutmu penting dijaga?'},
+    {id:27, cat:'Connection', text:'Kalau ada ritual baru yang ingin kita bikin sebagai pasangan, itu apa?'},
+    {id:28, cat:'Connection', text:'Apa hal yang membuatmu bangga dengan hubungan kita?'},
+    {id:29, cat:'Connection', text:'Hal apa yang bikin kamu merasa aku benar-benar mendengarkanmu?'},
+    {id:30, cat:'Connection', text:'Apa yang kamu syukuri dari keberadaanku di hidupmu?'},
+    // Intimacy (31–45)
+    {id:31, cat:'Intimacy', text:'Apa ketakutan terbesar yang kamu punya tentang hubungan kita?'},
+    {id:32, cat:'Intimacy', text:'Bagian masa lalumu apa yang ingin aku lebih mengerti?'},
+    {id:33, cat:'Intimacy', text:'Apa mimpi jangka panjangmu, dan bagaimana aku bisa mendukungnya?'},
+    {id:34, cat:'Intimacy', text:'Kalau kita 5 tahun lagi, hubungan seperti apa yang kamu bayangkan?'},
+    {id:35, cat:'Intimacy', text:'Apa nilai hidup yang paling penting buatmu?'},
+    {id:36, cat:'Intimacy', text:'Pernahkah ada hal yang sulit kamu ceritakan padaku?'},
+    {id:37, cat:'Intimacy', text:'Apa luka masa lalu yang masih berpengaruh ke caramu mencinta?'},
+    {id:38, cat:'Intimacy', text:'Apa tanda “hubungan sehat” menurutmu?'},
+    {id:39, cat:'Intimacy', text:'Apa yang kamu pelajari dari hubungan kita selama ini?'},
+    {id:40, cat:'Intimacy', text:'Jika kita menghadapi masalah besar, apa cara terbaik menurutmu untuk tetap kompak?'},
+    {id:41, cat:'Intimacy', text:'Apa hal tersulit yang pernah kamu lewati, dan bagaimana kamu ingin aku merespons saat itu?'},
+    {id:42, cat:'Intimacy', text:'Apa harapan terdalammu untuk masa depan kita?'},
+    {id:43, cat:'Intimacy', text:'Bagaimana cara terbaik untuk menenangkanmu ketika kamu cemas?'},
+    {id:44, cat:'Intimacy', text:'Hal apa yang paling kamu takutkan untuk aku ketahui tentangmu?'},
+    {id:45, cat:'Intimacy', text:'Jika suatu hari kita punya anak (atau proyek hidup lain), nilai apa yang ingin kamu wariskan?'},
+    // Action (46–60)
+    {id:46, cat:'Action', text:'Tatap mata pasanganmu selama 1 menit tanpa bicara.'},
+    {id:47, cat:'Action', text:'Ucapkan tiga hal yang kamu syukuri tentang pasanganmu.'},
+    {id:48, cat:'Action', text:'Berikan pelukan hangat selama 30 detik.'},
+    {id:49, cat:'Action', text:'Ceritakan satu hal yang jarang kamu ungkap, lalu pegang tangan pasanganmu saat bercerita.'},
+    {id:50, cat:'Action', text:'Buat kode rahasia (gesture kecil) yang artinya “aku sayang kamu”.'},
+    {id:51, cat:'Action', text:'Berikan pijatan kecil di bahu/ tangan pasanganmu.'},
+    {id:52, cat:'Action', text:'Tulis satu kata di tangan pasanganmu (tanpa suara) dan biarkan dia menebak.'},
+    {id:53, cat:'Action', text:'Saling ceritakan mimpi gila/unik yang ingin kalian coba bersama.'},
+    {id:54, cat:'Action', text:'Katakan “aku cinta kamu” dengan cara yang paling kreatif.'},
+    {id:55, cat:'Action', text:'Bisikkan sesuatu yang belum pernah kamu bilang sebelumnya.'},
+    {id:56, cat:'Action', text:'Pegang tangan pasanganmu, lalu ceritakan 1 hal yang paling kamu syukuri dari hubungannya.'},
+    {id:57, cat:'Action', text:'Coba buat gerakan lucu bareng yang jadi “signature couple move” kalian.'},
+    {id:58, cat:'Action', text:'Gambar simbol kecil di secarik kertas yang melambangkan hubungan kalian, lalu tunjukkan.'},
+    {id:59, cat:'Action', text:'Ambil waktu 2 menit untuk saling memuji tanpa boleh mengulang kata.'},
+    {id:60, cat:'Action', text:'Berikan janji kecil yang bisa kamu tepati dalam 24 jam ke depan.'}
+  ];
+
+  // ===== State =====
+  let state = {
+    order:'random',
+    filter:'ALL',
+    remaining:[...DECK.map(d=>d.id)],
+    history:[],
+    current:null,
+    tokA:0, tokB:0,
+    timer:null, timerLeft:60
+  };
+
+  // ===== Helpers =====
+  const $ = sel => document.querySelector(sel);
+  const rnd = arr => arr[Math.floor(Math.random()*arr.length)];
+  const fmt = s => s.toString().padStart(2,'0');
+  const byId = id => DECK.find(x=>x.id===id);
+  const filtered = () => state.remaining.map(byId).filter(c=> state.filter==='ALL' ? true : c.cat===state.filter);
+
+  function updateRemain(){
+    const n = filtered().length;
+    $('#remain').textContent = n;
+    const used = 60 - state.remaining.length;
+    const pct = Math.round((used/60)*100);
+    $('#progress').style.width = pct+'%';
+  }
+
+  function showCard(card){
+    if(!card){
+      $('#badge').textContent = 'Selesai';
+      $('#question').textContent = 'Semua kartu untuk filter ini sudah terpakai. Tekan Reset atau ganti kategori.';
+      $('#btnNext').disabled = true;
+      return;
+    }
+    $('#badge').textContent = card.cat;
+    $('#question').textContent = card.text;
+    $('#btnNext').disabled = false;
+  }
+
+  function drawNext(){
+    const list = filtered();
+    if(list.length===0){ showCard(null); return; }
+    let card;
+    if(state.order==='random'){
+      card = rnd(list);
+    }else{
+      // progressive: pick smallest id in the filtered remaining list
+      card = list.sort((a,b)=>a.id-b.id)[0];
+    }
+    // remove from remaining
+    state.remaining = state.remaining.filter(id=>id!==card.id);
+    state.current = card;
+    state.history.unshift(card);
+    renderHistory();
+    showCard(card);
+    updateRemain();
+  }
+
+  function renderHistory(){
+    const ul = $('#histList');
+    ul.innerHTML = state.history.map(h=>`<li><div class="cat">${h.cat} · #${h.id}</div><div>${h.text}</div></li>`).join('');
+  }
+
+  function undo(){
+    if(!state.history.length) return;
+    const last = state.history.shift();
+    // put back the last card
+    if(!state.remaining.includes(last.id)) state.remaining.push(last.id);
+    state.current = state.history[0] || null;
+    renderHistory();
+    showCard(state.current);
+    updateRemain();
+  }
+
+  function reset(all=true){
+    state.remaining = [...DECK.map(d=>d.id)];
+    state.history = [];
+    state.current = null;
+    $('#question').innerHTML = 'Tekan <span class="kbd">Mulai / Ambil Kartu</span> untuk memulai.';
+    $('#badge').textContent = 'Kategori';
+    $('#btnNext').disabled = true;
+    if(all){ state.tokA = 0; state.tokB = 0; updateTokens(); }
+    updateRemain();
+  }
+
+  function updateTokens(){
+    $('#tokA').textContent = state.tokA;
+    $('#tokB').textContent = state.tokB;
+  }
+
+  // Timer
+  function tick(){
+    if(state.timerLeft<=0){ clearInterval(state.timer); state.timer=null; blinkTimer(); return; }
+    state.timerLeft--; renderTimer();
+  }
+  function renderTimer(){
+    const m = Math.floor(state.timerLeft/60), s = state.timerLeft%60;
+    $('#timer').textContent = `${fmt(m)}:${fmt(s)}`;
+  }
+  function startTimer(){
+    if(state.timer) return; // already running
+    if(state.timerLeft<=0) state.timerLeft = +$('#timerSec').value||60;
+    state.timer = setInterval(tick, 1000);
+  }
+  function stopTimer(){ if(state.timer){clearInterval(state.timer); state.timer=null;} }
+  function resetTimer(){ stopTimer(); state.timerLeft = +$('#timerSec').value||60; renderTimer(); }
+  function blinkTimer(){
+    const el = $('#timer');
+    let n=0; const t = setInterval(()=>{ el.style.opacity = (el.style.opacity==='0.3')?'1':'0.3'; if(++n>6){ clearInterval(t); el.style.opacity='1'; } }, 220);
+  }
+
+  // Print deck view
+  function buildPrintDeck(){
+    const host = $('#printDeck');
+    host.innerHTML = '';
+    DECK.forEach(c=>{
+      const d = document.createElement('div');
+      d.className='card';
+      d.innerHTML = `<div class="badge">${c.cat} · #${c.id}</div><div style="margin-top:8px">${c.text}</div>`;
+      host.appendChild(d);
+    });
+  }
+
+  // Export session
+  function exportSession(){
+    const data = {
+      timestamp: new Date().toISOString(),
+      filter: state.filter,
+      mode: state.order,
+      history: state.history,
+      remaining: state.remaining,
+      tokens: {A:state.tokA, B:state.tokB}
+    };
+    const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'deeptalk-session.json'; a.click();
+    setTimeout(()=>URL.revokeObjectURL(url), 5000);
+  }
+
+  // ===== Bindings =====
+  $('#order').addEventListener('change', e=>{ state.order = e.target.value; });
+  $('#category').addEventListener('change', e=>{ state.filter = e.target.value; updateRemain(); $('#btnNext').disabled = !state.current; });
+  $('#btnStart').addEventListener('click', ()=> drawNext());
+  $('#btnNext').addEventListener('click', ()=> drawNext());
+  $('#btnUndo').addEventListener('click', undo);
+  $('#btnReset').addEventListener('click', ()=> reset(true));
+  $('#btnClearHistory').addEventListener('click', ()=>{ state.history=[]; renderHistory(); });
+  $('#btnPrint').addEventListener('click', ()=> window.print());
+  $('#btnExport').addEventListener('click', exportSession);
+
+  $('#incA').addEventListener('click', ()=>{ state.tokA++; updateTokens(); });
+  $('#decA').addEventListener('click', ()=>{ state.tokA=Math.max(0,state.tokA-1); updateTokens(); });
+  $('#incB').addEventListener('click', ()=>{ state.tokB++; updateTokens(); });
+  $('#decB').addEventListener('click', ()=>{ state.tokB=Math.max(0,state.tokB-1); updateTokens(); });
+
+  $('#btnTimer').addEventListener('click', ()=>{ state.timer ? (stopTimer()) : (startTimer()); $('#btnTimer').textContent = state.timer? 'Pause' : 'Start'; });
+  $('#btnTimerReset').addEventListener('click', ()=>{ resetTimer(); $('#btnTimer').textContent='Start'; });
+  $('#timerSec').addEventListener('change', ()=> resetTimer());
+
+  // Init
+  buildPrintDeck();
+  renderTimer();
+  updateRemain();
+  </script>
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js");
+}
+</script>
+</body>
+</html>
